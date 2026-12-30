@@ -20,6 +20,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Flows are where the catalog looks
+        run: tools/check-files.sh
+
       - name: Get Omarchist
         run: tools/get-omarchist.sh
 

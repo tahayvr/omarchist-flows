@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # A flow belongs to the person who published it: the pull request's author
 # must be the flow's meta.author, for a new flow, a new version, and a
-# removal alike. People listed in maintainers.txt may change any flow.
+# removal alike. People listed in maintainers.txt may change any flow; the
+# list is the base branch's, so a pull request cannot add its own author.
 # Usage: PR_AUTHOR=<login> tools/check-author.sh <base ref>
 set -euo pipefail
 base="${1:?the base ref, such as origin/main}"
 who="$(printf '%s' "${PR_AUTHOR:?}" | tr '[:upper:]' '[:lower:]')"
 
-if grep -v '^#' maintainers.txt 2> /dev/null | tr '[:upper:]' '[:lower:]' | grep -qx "$who"; then
+maintainers="$(git show "$base:maintainers.txt" 2> /dev/null | grep -v '^#' | tr '[:upper:]' '[:lower:]' || true)"
+if grep -qxF -- "$who" <<< "$maintainers"; then
   echo "$PR_AUTHOR is a maintainer."
   exit 0
 fi
